@@ -52,7 +52,7 @@ class Read_registro:
 
                             # Mostrar imagen si existe
                             if row[7]:
-                                st.image(row[7], width=200)
+                                st.image(row[7], width=400)
 
                             # Nombre del videojuego
                             st.subheader(f"🎮 {row[1]}")
