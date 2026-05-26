@@ -3,6 +3,7 @@ import streamlit as st
 from dotenv import load_dotenv
 import mysql.connector
 from mysql.connector import Error
+from classes.logics.game_api import GameAPI
 
 # Cargar las variables de entorno del archivo .env
 load_dotenv()
@@ -39,6 +40,10 @@ class Create_registro:
                     # Obtener ID del usuario logueado
                     usuario_id = st.session_state.user_id
 
+                    # Obtener portada desde API
+                    game_api = GameAPI()
+                    portada_url = game_api.buscar_portada(nombre_juego)
+                    
                     # Conexión a MySQL
                     connection = self.conectar_mysql()
 
@@ -53,9 +58,10 @@ class Create_registro:
                             plataforma,
                             porcentaje_progreso,
                             status,
-                            usuario_id
+                            usuario_id,
+                            portada_url
                         )
-                        VALUES (%s, %s, %s, %s, %s, %s)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s)
                         """
 
                         # Ejecución de la query con los datos del formulario
@@ -67,7 +73,8 @@ class Create_registro:
                                 plataforma,
                                 porcentaje_progreso,
                                 status,
-                                usuario_id
+                                usuario_id,
+                                portada_url
                             )
                         )
 

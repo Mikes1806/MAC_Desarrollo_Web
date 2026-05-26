@@ -43,20 +43,37 @@ class Read_registro:
                 resultados = cursor.fetchall()
 
                 if resultados:
-                    # Muestra los resultados de forma tabular
+
+                    # Recorre todos los juegos registrados
                     for row in resultados:
-                        st.write(f"**ID:** {row[0]}")
-                        st.write(f"**Nombre del juego:** {row[1]}")
-                        st.write(f"**Horas jugadas:** {row[2]}")
-                        st.write(f"**Plataforma:** {row[3]}")
-                        st.write(f"**Progreso:** {row[4]}%")
-                        st.write(f"**Estado:** {row[5]}")
-                        st.write("---")
+
+                        # Crear contenedor visual tipo card
+                        with st.container(border=True):
+
+                            # Mostrar imagen si existe
+                            if row[7]:
+                                st.image(row[7], width=200)
+
+                            # Nombre del videojuego
+                            st.subheader(f"🎮 {row[1]}")
+
+                            # Información general
+                            st.write(f"🎮 Plataforma: {row[3]}")
+                            st.write(f"⏳ Horas jugadas: {row[2]}")
+                            st.write(f"🏆 Estado: {row[5]}")
+
+                            # Barra de progreso
+                            st.write("📈 Progreso completado:")
+                            st.progress(row[4] / 100)
+
+                            # Mostrar porcentaje exacto
+                            st.caption(f"{row[4]}% completado")
+
+                            # ID del juego
+                            st.caption(f"ID del juego: {row[0]}")
+
                 else:
                     st.warning("No hay registros disponibles.")
-                
-        except Exception as e:
-            st.error(f"Error al recuperar los registros: {e}")
 
         finally:
             if connection.is_connected():
