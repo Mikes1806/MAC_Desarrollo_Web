@@ -36,18 +36,40 @@ class Create_registro:
             # Validación de los datos
             if nombre_juego and horas_jugadas >= 0:
                 try:
+                    # Obtener ID del usuario logueado
+                    usuario_id = st.session_state.user_id
+
                     # Conexión a MySQL
                     connection = self.conectar_mysql()
 
                     if connection.is_connected():
                         cursor = connection.cursor()
+
                         # Query de inserción en la tabla
                         query = """
-                        INSERT INTO juegos (nombre_juego, horas_jugadas, plataforma, porcentaje_progreso, status)
-                        VALUES (%s, %s, %s, %s, %s)
+                        INSERT INTO juegos (
+                            nombre_juego,
+                            horas_jugadas,
+                            plataforma,
+                            porcentaje_progreso,
+                            status,
+                            usuario_id
+                        )
+                        VALUES (%s, %s, %s, %s, %s, %s)
                         """
+
                         # Ejecución de la query con los datos del formulario
-                        cursor.execute(query, (nombre_juego, horas_jugadas, plataforma, porcentaje_progreso, status))
+                        cursor.execute(
+                            query,
+                            (
+                                nombre_juego,
+                                horas_jugadas,
+                                plataforma,
+                                porcentaje_progreso,
+                                status,
+                                usuario_id
+                            )
+                        )
 
                         # Confirmación de la operación
                         connection.commit()

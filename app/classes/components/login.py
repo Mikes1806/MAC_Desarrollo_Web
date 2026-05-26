@@ -29,14 +29,23 @@ class Login:
         cursor = conn.cursor()
 
         # Consultar la base de datos de PostgreSQL
-        query = sql.SQL("SELECT * FROM usuarios WHERE username = %s AND password = %s")
-        cursor.execute(query, (self.username, self.password))  # Usamos self.username y self.password
-        
+        query = sql.SQL(
+                        """
+                        SELECT id, username
+                        FROM usuarios
+                        WHERE username = %s
+                        AND password = %s
+                        """
+                        )
+
+        cursor.execute(query, (self.username, self.password))
+
         user = cursor.fetchone()
+
         cursor.close()
         conn.close()
-        
+
         if user:
-            return True
+            return user
         else:
-            return False
+            return None

@@ -26,14 +26,18 @@ class Read_registro:
     
     def logic(self):
         try:
+            # Obtener ID del usuario logueado
+            usuario_id = st.session_state.user_id
+
             # Conexión a MySQL
             connection = self.conectar_mysql()
 
             if connection.is_connected():
                 cursor = connection.cursor()
-                # Query para obtener los registros de la tabla
-                query = "SELECT * FROM juegos"
-                cursor.execute(query)
+
+                # Query para obtener los registros del usuario
+                query = "SELECT * FROM juegos WHERE usuario_id = %s"
+                cursor.execute(query, (usuario_id,))
 
                 # Mostrar los registros en un dataframe
                 resultados = cursor.fetchall()

@@ -25,6 +25,10 @@ class Delete_registro:
             raise Exception(f"Error al conectar a MySQL: {e}")
     
     def logic(self):
+
+        # Obtener ID del usuario logueado
+        usuario_id = st.session_state.user_id
+
         # Pedir el ID del juego a eliminar
         id_juego = st.number_input("ID del juego a eliminar", min_value=1)
         
@@ -35,9 +39,11 @@ class Delete_registro:
 
                 if connection.is_connected():
                     cursor = connection.cursor()
-                    # Query para obtener el registro por ID
-                    query = "SELECT * FROM juegos WHERE id = %s"
-                    cursor.execute(query, (id_juego,))
+
+                    # Query para obtener el registro por ID y usuario
+                    query = "SELECT * FROM juegos WHERE id = %s AND usuario_id = %s"
+                    cursor.execute(query, (id_juego, usuario_id))
+
                     juego = cursor.fetchone()
 
                     if juego:
@@ -49,11 +55,20 @@ class Delete_registro:
                         st.write(f"**Estado:** {juego[5]}")
 
                         if st.button("Eliminar"):
+
                             # Query de eliminación
-                            delete_query = "DELETE FROM juegos WHERE id = %s"
-                            cursor.execute(delete_query, (id_juego,))
+                            delete_query = """
+                            DELETE FROM juegos
+                            WHERE id = %s
+                            AND usuario_id = %s
+                            """
+
+                            cursor.execute(delete_query, (id_juego, usuario_id))
+
                             connection.commit()
+
                             st.success(f"¡Registro con ID {id_juego} eliminado exitosamente!")
+
                     else:
                         st.warning(f"No se encontró un juego con ID {id_juego}")
 

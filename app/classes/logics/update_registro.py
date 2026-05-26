@@ -25,6 +25,10 @@ class Update_registro:
             raise Exception(f"Error al conectar a MySQL: {e}")
     
     def logic(self):
+
+        # Obtener ID del usuario logueado
+        usuario_id = st.session_state.user_id
+
         # Pedir el ID del juego a modificar
         id_juego = st.number_input("ID del juego a modificar", min_value=1)
         
@@ -35,9 +39,11 @@ class Update_registro:
 
                 if connection.is_connected():
                     cursor = connection.cursor()
-                    # Query para obtener el registro por ID
-                    query = "SELECT * FROM juegos WHERE id = %s"
-                    cursor.execute(query, (id_juego,))
+
+                    # Query para obtener el registro por ID y usuario
+                    query = "SELECT * FROM juegos WHERE id = %s AND usuario_id = %s"
+                    cursor.execute(query, (id_juego, usuario_id))
+
                     juego = cursor.fetchone()
 
                     if juego:
@@ -49,14 +55,34 @@ class Update_registro:
                         status = st.selectbox("Estado", ["En pausa", "En progreso", "Terminado", "Platino"], index=["En pausa", "En progreso", "Terminado", "Platino"].index(juego[5]))
 
                         if st.button("Modificar"):
+
                             # Query de actualización
                             update_query = """
                             UPDATE juegos
-                            SET nombre_juego = %s, horas_jugadas = %s, plataforma = %s, porcentaje_progreso = %s, status = %s
+                            SET nombre_juego = %s,
+                                horas_jugadas = %s,
+                                plataforma = %s,
+                                porcentaje_progreso = %s,
+                                status = %s
                             WHERE id = %s
+                            AND usuario_id = %s
                             """
-                            cursor.execute(update_query, (nombre_juego, horas_jugadas, plataforma, porcentaje_progreso, status, id_juego))
+
+                            cursor.execute(
+                                update_query,
+                                (
+                                    nombre_juego,
+                                    horas_jugadas,
+                                    plataforma,
+                                    porcentaje_progreso,
+                                    status,
+                                    id_juego,
+                                    usuario_id
+                                )
+                            )
+
                             connection.commit()
+
                             st.success(f"¡Registro con ID {id_juego} modificado exitosamente!")
 
                     else:
