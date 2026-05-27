@@ -14,7 +14,6 @@ class Read_registro:
     def conectar_postgres(self):
         # Conexión a PostgreSQL usando variables de entorno
         try:
-
             conn = psycopg2.connect(
                 dbname=os.getenv("POSTGRES_DB"),
                 user=os.getenv("POSTGRES_USER"),
@@ -26,13 +25,10 @@ class Read_registro:
             return conn
 
         except Exception as e:
-
             raise Exception(f"Error al conectar a PostgreSQL: {e}")
-    
+
     def logic(self):
-
         try:
-
             # Obtener ID del usuario logueado
             usuario_id = st.session_state.user_id
 
@@ -57,46 +53,62 @@ class Read_registro:
             resultados = cursor.fetchall()
 
             if resultados:
+                # Contador visual
+                st.info(
+                    f"Tienes {len(resultados)} videojuegos registrados."
+                )
+
+                st.markdown("<br>", unsafe_allow_html=True)
 
                 # Recorre todos los juegos registrados
                 for row in resultados:
-
                     # Crear contenedor visual tipo card
                     with st.container(border=True):
 
-                        # Mostrar imagen si existe
-                        if row[7]:
+                        col1, col2 = st.columns([1, 1.2])
 
-                            st.image(row[7], width=400)
+                        # COLUMNA IZQUIERDA
+                        with col1:
+                            # Mostrar imagen si existe
+                            if row[7]:
+                                st.image(
+                                    row[7],
+                                    use_container_width=True
+                                )
 
-                        # Nombre del videojuego
-                        st.subheader(f"🎮 {row[1]}")
+                            else:
+                                st.info("Sin portada disponible")
 
-                        # Información general
-                        st.write(f"🎮 Plataforma: {row[3]}")
-                        st.write(f"⏳ Horas jugadas: {row[2]}")
-                        st.write(f"🏆 Estado: {row[5]}")
+                        # COLUMNA DERECHA
+                        with col2:
+                            # Nombre del videojuego
+                            st.subheader(f"{row[1]}")
 
-                        # Barra de progreso
-                        st.write("📈 Progreso completado:")
+                            st.write(f"Plataforma: {row[3]}")
+                            st.write(f"Horas jugadas: {row[2]}")
+                            st.write(f"Estado: {row[5]}")
 
-                        st.progress(row[4] / 100)
+                            st.markdown("<br>", unsafe_allow_html=True)
 
-                        # Mostrar porcentaje exacto
-                        st.caption(f"{row[4]}% completado")
+                            # Barra de progreso
+                            st.write("Progreso completado")
 
-                        # ID del juego
-                        st.caption(f"ID del juego: {row[0]}")
+                            st.progress(row[4] / 100)
+
+                            # Mostrar porcentaje exacto
+                            st.caption(
+                                f"{row[4]}% completado"
+                            )
+                    st.markdown("<br>", unsafe_allow_html=True)
 
             else:
-
-                st.warning("No hay registros disponibles.")
+                st.warning(
+                    "No hay videojuegos registrados."
+                )
 
         except Exception as e:
-
             st.error(f"Error al recuperar registros: {e}")
 
         finally:
-
             cursor.close()
             connection.close()

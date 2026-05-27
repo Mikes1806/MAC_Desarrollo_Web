@@ -25,7 +25,6 @@ class Register:
 
     # Verificar si el usuario ya existe
     def usuario_existe(self):
-
         conn = self.conectar_postgres()
         cursor = conn.cursor()
 
@@ -34,7 +33,6 @@ class Register:
         )
 
         cursor.execute(query, (self.username,))
-
         user = cursor.fetchone()
 
         cursor.close()
@@ -44,7 +42,6 @@ class Register:
 
     # Registrar nuevo usuario
     def register_user(self):
-
         # Verificar existencia
         if self.usuario_existe():
             return False
@@ -60,7 +57,6 @@ class Register:
         )
 
         cursor.execute(query, (self.username, self.password))
-
         conn.commit()
 
         cursor.close()

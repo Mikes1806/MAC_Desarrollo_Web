@@ -14,6 +14,7 @@ class Delete_registro:
     def conectar_postgres(self):
         # Conexión a PostgreSQL usando variables de entorno
         try:
+
             conn = psycopg2.connect(
                 dbname=os.getenv("POSTGRES_DB"),
                 user=os.getenv("POSTGRES_USER"),
@@ -26,73 +27,136 @@ class Delete_registro:
 
         except Exception as e:
             raise Exception(f"Error al conectar a PostgreSQL: {e}")
-    
+
     def logic(self):
 
         # Obtener ID del usuario logueado
         usuario_id = st.session_state.user_id
 
-        # Pedir el ID del juego a eliminar
-        id_juego = st.number_input("ID del juego a eliminar", min_value=1)
-        
-        if id_juego:
+        try:
+            # Conexión a PostgreSQL
+            connection = self.conectar_postgres()
 
-            try:
+            cursor = connection.cursor()
 
-                # Conexión a PostgreSQL
-                connection = self.conectar_postgres()
+            # Obtener juegos del usuario
+            query_juegos = sql.SQL(
+                """
+                SELECT id, nombre_juego
+                FROM juegos
+                WHERE usuario_id = %s
+                ORDER BY nombre_juego
+                """
+            )
 
-                cursor = connection.cursor()
+            cursor.execute(query_juegos, (usuario_id,))
 
-                # Query para obtener el registro por ID y usuario
-                query = sql.SQL(
-                    """
-                    SELECT *
-                    FROM juegos
-                    WHERE id = %s
-                    AND usuario_id = %s
-                    """
-                )
+            juegos = cursor.fetchall()
 
-                cursor.execute(query, (id_juego, usuario_id))
+            if juegos:
+                # Crear diccionario visual
+                juegos_dict = {
+                    f"{juego[1]}": juego[0]
+                    for juego in juegos
+                }
 
-                juego = cursor.fetchone()
+                # Card principal
+                with st.container(border=True):
 
-                if juego:
+                    # Selectbox
+                    juego_seleccionado = st.selectbox(
+                        "Selecciona un juego",
+                        list(juegos_dict.keys())
+                    )
 
-                    # Mostrar los detalles del juego antes de eliminarlo
-                    st.write(f"**Nombre del juego:** {juego[1]}")
-                    st.write(f"**Horas jugadas:** {juego[2]}")
-                    st.write(f"**Plataforma:** {juego[3]}")
-                    st.write(f"**Progreso:** {juego[4]}%")
-                    st.write(f"**Estado:** {juego[5]}")
+                    # Obtener ID real
+                    id_juego = juegos_dict[juego_seleccionado]
 
-                    if st.button("Eliminar"):
+                    # Query para obtener el registro por ID y usuario
+                    query = sql.SQL(
+                        """
+                        SELECT *
+                        FROM juegos
+                        WHERE id = %s
+                        AND usuario_id = %s
+                        """
+                    )
 
-                        # Query de eliminación
-                        delete_query = sql.SQL(
-                            """
-                            DELETE FROM juegos
-                            WHERE id = %s
-                            AND usuario_id = %s
-                            """
+                    cursor.execute(query, (id_juego, usuario_id))
+
+                    juego = cursor.fetchone()
+
+                    if juego:
+                        st.markdown("<br>", unsafe_allow_html=True)
+                        # Mostrar portada si existe
+                        if juego[7]:
+
+                            st.image(
+                                juego[7],
+                                width=350
+                            )
+
+                        # Información del juego
+                        st.subheader(f"{juego[1]}")
+
+                        col1, col2 = st.columns(2)
+
+                        with col1:
+                            st.write(f"Plataforma: {juego[3]}")
+                            st.write(f"Horas jugadas: {juego[2]}")
+
+                        with col2:
+                            st.write(f"Estado: {juego[5]}")
+                            st.write(f"Progreso: {juego[4]}%")
+
+                        st.markdown("<br>", unsafe_allow_html=True)
+
+                        st.warning(
+                            "Esta acción no se puede deshacer."
                         )
 
-                        cursor.execute(delete_query, (id_juego, usuario_id))
+                        # Botón eliminar
+                        if st.button(
+                            "Eliminar videojuego",
+                            use_container_width=True
+                        ):
 
-                        connection.commit()
+                            with st.spinner(
+                                "Eliminando videojuego..."
+                            ):
 
-                        st.success(f"¡Registro con ID {id_juego} eliminado exitosamente!")
+                                # Query de eliminación
+                                delete_query = sql.SQL(
+                                    """
+                                    DELETE FROM juegos
+                                    WHERE id = %s
+                                    AND usuario_id = %s
+                                    """
+                                )
 
-                else:
+                                cursor.execute(
+                                    delete_query,
+                                    (
+                                        id_juego,
+                                        usuario_id
+                                    )
+                                )
 
-                    st.warning(f"No se encontró un juego con ID {id_juego}")
+                                connection.commit()
 
-            except Exception as e:
+                            st.success(
+                                "¡Videojuego eliminado exitosamente!"
+                            )
+                            st.rerun()
 
-                st.error(f"Error al eliminar el registro: {e}")
+            else:
+                st.warning(
+                    "No tienes videojuegos registrados."
+                )
 
-            finally:
+        except Exception as e:
+            st.error(f"Error al eliminar el registro: {e}")
 
-                cursor.close()
-                connection.close()
+        finally:
+            cursor.close()
+            connection.close()

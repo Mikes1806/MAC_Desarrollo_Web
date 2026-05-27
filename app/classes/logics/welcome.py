@@ -8,15 +8,12 @@ from psycopg2 import sql
 load_dotenv()
 
 class Welcome:
-
     def __init__(self) -> None:
         pass
 
     # Conexión PostgreSQL
     def conectar_postgres(self):
-
         try:
-
             conn = psycopg2.connect(
                 dbname=os.getenv("POSTGRES_DB"),
                 user=os.getenv("POSTGRES_USER"),
@@ -24,30 +21,17 @@ class Welcome:
                 host=os.getenv("POSTGRES_HOST"),
                 port=os.getenv("POSTGRES_PORT")
             )
-
             return conn
 
         except Exception as e:
-
             raise Exception(f"Error al conectar a PostgreSQL: {e}")
 
     def logic(self) -> None:
-
         # Obtener usuario logueado
         usuario_id = st.session_state.user_id
         username = st.session_state.username
 
-        # Título principal
-        st.title("🎮 MyGames Dashboard")
-
-        # Bienvenida
-        st.write(f"Bienvenido, **{username}** 👋")
-        st.write("Aquí puedes administrar todos tus videojuegos registrados.")
-
-        st.markdown("---")
-
         try:
-
             # Conexión PostgreSQL
             connection = self.conectar_postgres()
 
@@ -106,55 +90,55 @@ class Welcome:
             cursor.execute(query_terminados, (usuario_id,))
             total_terminados = cursor.fetchone()[0]
 
-            # Crear columnas para métricas
+            # MÉTRICAS VISUALES
             col1, col2 = st.columns(2)
 
-            # Primera columna
             with col1:
-
                 st.metric(
-                    label="🎮 Juegos registrados",
+                    label="Juegos registrados",
                     value=total_juegos
                 )
 
                 st.metric(
-                    label="🏆 Platinos",
+                    label="Platinos",
                     value=total_platinos
                 )
 
-            # Segunda columna
             with col2:
-
                 st.metric(
-                    label="⏳ Horas jugadas",
+                    label="Horas jugadas",
                     value=total_horas
                 )
 
                 st.metric(
-                    label="✅ Juegos terminados",
+                    label="Juegos terminados",
                     value=total_terminados
                 )
 
-            st.markdown("---")
-
-            # Mensaje dinámico
+            # MENSAJE DINÁMICO
             if total_platinos >= 5:
-
-                st.success("🔥 Eres un cazador de platinos profesional.")
+                st.success(
+                    "Eres un cazador de platinos profesional."
+                )
 
             elif total_juegos == 0:
+                st.warning(
+                    "Aún no has registrado videojuegos."
+                )
 
-                st.warning("🎮 Aún no has registrado videojuegos.")
+            elif total_horas >= 100:
+                st.info(
+                    "Ya llevas más de 100 horas jugadas."
+                )
 
             else:
-
-                st.info("📈 Sigue avanzando en tus videojuegos.")
+                st.info(
+                    "Sigue avanzando en tus videojuegos."
+                )
 
         except Exception as e:
-
             st.error(f"Error al cargar dashboard: {e}")
 
         finally:
-
             cursor.close()
             connection.close()
