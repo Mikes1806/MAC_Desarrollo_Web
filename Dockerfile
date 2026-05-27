@@ -8,12 +8,15 @@ WORKDIR /usr/src/app
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-# Copiar y instalar dependencias antes de copiar todo el código (mejora la caché de Docker)
+# Copiar e instalar dependencias
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copiar el resto de los archivos del proyecto
 COPY . .
 
+# Exponer puerto
+EXPOSE 8501
+
 # Comando por defecto para ejecutar la app
-CMD ["streamlit", "run", "main.py", "--server.port=8501", "--server.address=0.0.0.0"]
+CMD ["streamlit", "run", "app/main.py", "--server.port=8501", "--server.address=0.0.0.0"]

@@ -43,29 +43,29 @@ class Navigation:
     # Se definen las funciones de cada opción del menú lateral
     def _handle_Inicio(self) -> None:
         st.title(self._init_title)
-        with st.spinner("Cargando..."):
+        with st.spinner("Cargando inicio..."):
             Welcome().logic()
     
     def _handle_Leer_registro(self) -> None:
         st.title("Mis Juegos")
-        with st.spinner("Cargando..."):
+        with st.spinner("Cargando videojuegos..."):
             Read_registro().logic()
 
     def _handle_Crear_registro(self) -> None:
         st.title("Agregar Juego")
-        with st.spinner("Cargando..."):
+        with st.spinner("Cargando formulario..."):
             Create_registro().logic()
 
     def _handle_Modificar_registro(self) -> None:
         st.title("Modificar Juego")
-        with st.spinner("Cargando..."):
+        with st.spinner("Cargando videojuego..."):
             Update_registro().logic()
 
     def _handle_Eliminar_registro(self) -> None:
         st.title("Eliminar Juego")
-        with st.spinner("Cargando..."):
+        with st.spinner("Cargando videojuego..."):
             Delete_registro().logic()
 
     def logout(self) -> None:
-        st.session_state["logged_in"] = False
+        st.session_state.clear()
         st.rerun()

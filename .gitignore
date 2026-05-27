@@ -8,7 +8,6 @@ my.cnf
 *.crt
 *.key
 *.bak
-*.sql
 
 # Evita subir archivos de caché de Python
 __pycache__/
@@ -25,7 +24,6 @@ pip-delete-this-directory.txt
 
 # Evita subir bases de datos locales
 postgres_data/
-mysql_data/
 
 # Evita archivos de logs y configuraciones de Docker
 *.log

@@ -1,0 +1,9 @@
+#Credenciales de la conexión de Postgres
+    POSTGRES_DB=mygames_db
+    POSTGRES_USER=postgres
+    POSTGRES_PASSWORD=password
+    POSTGRES_HOST=postgres_db
+    POSTGRES_PORT=5432
+
+#Credenciales de la API
+    RAWG_API_KEY=your_api_key_here

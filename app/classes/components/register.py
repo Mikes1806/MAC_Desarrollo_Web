@@ -19,7 +19,7 @@ class Register:
             user=os.getenv("POSTGRES_USER"),
             password=os.getenv("POSTGRES_PASSWORD"),
             host=os.getenv("POSTGRES_HOST"),
-            port="5432"
+            port=os.getenv("POSTGRES_PORT")
         )
         return conn
 
@@ -30,7 +30,7 @@ class Register:
         cursor = conn.cursor()
 
         query = sql.SQL(
-            "SELECT * FROM usuarios WHERE username = %s"
+            "SELECT id FROM usuarios WHERE username = %s"
         )
 
         cursor.execute(query, (self.username,))

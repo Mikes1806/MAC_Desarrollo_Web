@@ -18,15 +18,26 @@ class GameAPI:
             "search": nombre_juego
         }
 
-        response = requests.get(url, params=params)
+        try:
 
-        if response.status_code == 200:
+            response = requests.get(
+                url,
+                params=params,
+                timeout=10
+            )
 
-            data = response.json()
+            if response.status_code == 200:
 
-            resultados = data.get("results")
+                data = response.json()
 
-            if resultados:
-                return resultados[0]["background_image"]
+                resultados = data.get("results")
+
+                if resultados:
+
+                    return resultados[0]["background_image"]
+
+        except Exception:
+
+            return None
 
         return None
